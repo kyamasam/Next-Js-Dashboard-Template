@@ -1,41 +1,56 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import type { MenuProps, TableProps } from "antd";
 import {
-  Card,
-  Table,
   Button,
-  Tag,
+  Card,
+  Col,
+  ConfigProvider,
+  Dropdown,
   Input,
+  Row,
   Select,
   Space,
-  Dropdown,
-  Typography,
-  Statistic,
-  Row,
-  Col,
+  Table,
+  Tag,
   theme,
+  Typography,
 } from "antd";
-import type { TableProps, MenuProps } from "antd";
 import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle,
+  Clock,
+  Edit,
+  Eye,
+  FileText,
+  Filter,
+  MoreHorizontal,
   Plus,
   Search,
-  Filter,
-  MoreVertical,
-  Eye,
-  Edit,
   Trash2,
 } from "lucide-react";
-import { MainLayout } from "../components";
-import { useUIStore } from "../store";
-import { useAuth } from "../hooks/useAuth";
-import { formatCurrency, formatDate } from "../utils/format";
 import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { MainLayout } from "../components";
+import { useAuth } from "../hooks/useAuth";
+import { useUIStore } from "../store";
+import { formatCurrency, formatDate } from "../utils/format";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
-// Define Data Type
+// --- Theme Constants ---
+const COLORS = {
+  primary: "#6C5DD3",
+  success: "#22C55E", // Green-500
+  warning: "#F59E0B", // Amber-500
+  error: "#EF4444", // Red-500
+  info: "#3B82F6", // Blue-500
+  background: "#F4F7FE",
+};
+
+// --- Types ---
 interface InvoiceType {
   key: string;
   id: string;
@@ -55,7 +70,6 @@ const InvoicesPage = () => {
   const router = useRouter();
   const { token } = theme.useToken();
 
-  // Ensure user is authenticated
   useAuth(true);
 
   useEffect(() => {
@@ -114,35 +128,56 @@ const InvoicesPage = () => {
     },
   ];
 
-  // Tag Color Mapping
-  const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      draft: "default",
-      sent: "processing", // Antd uses 'processing' for blue
-      paid: "success",
-      overdue: "error",
-      cancelled: "warning",
+  // Helper: Map status to Antd/Theme colors
+  const getStatusTag = (status: string) => {
+    const config: Record<string, { color: string; icon?: React.ReactNode }> = {
+      draft: {
+        color: "default",
+        icon: <FileText size={12} className="mr-1" />,
+      },
+      sent: {
+        color: "processing",
+        icon: <ArrowRight size={12} className="mr-1" />,
+      },
+      paid: {
+        color: "success",
+        icon: <CheckCircle size={12} className="mr-1" />,
+      },
+      overdue: {
+        color: "error",
+        icon: <AlertCircle size={12} className="mr-1" />,
+      },
+      cancelled: { color: "warning" },
     };
-    return colors[status] || "default";
+
+    const { color, icon } = config[status] || { color: "default" };
+
+    return (
+      <Tag
+        color={color}
+        className="rounded-full px-3 py-0.5 flex items-center w-fit justify-center border-0 font-medium"
+      >
+        {icon}
+        {status.charAt(0).toUpperCase() + status.slice(1)}
+      </Tag>
+    );
   };
 
-  // Row Actions
+  // Helper: Row Actions Menu
   const getActionMenu = (record: InvoiceType): MenuProps["items"] => [
     {
       key: "view",
       icon: <Eye size={16} />,
-      label: "View",
+      label: "View Details",
       onClick: () => router.push(`/invoices/${record.id}`),
     },
     {
       key: "edit",
       icon: <Edit size={16} />,
-      label: "Edit",
+      label: "Edit Invoice",
       onClick: () => router.push(`/invoices/${record.id}/edit`),
     },
-    {
-      type: "divider",
-    },
+    { type: "divider" },
     {
       key: "delete",
       icon: <Trash2 size={16} />,
@@ -158,12 +193,12 @@ const InvoicesPage = () => {
       dataIndex: "invoiceNumber",
       key: "invoiceNumber",
       render: (text) => (
-        <Text
-          strong
-          className="text-teal-600 hover:text-teal-700 cursor-pointer"
+        <span
+          className="font-bold text-[#6C5DD3] hover:underline cursor-pointer"
+          onClick={() => {}}
         >
           {text}
-        </Text>
+        </span>
       ),
       sorter: (a, b) => a.invoiceNumber.localeCompare(b.invoiceNumber),
     },
@@ -171,24 +206,27 @@ const InvoicesPage = () => {
       title: "Customer",
       dataIndex: "customer",
       key: "customer",
+      render: (text) => (
+        <span className="font-medium text-gray-700">{text}</span>
+      ),
       sorter: (a, b) => a.customer.localeCompare(b.customer),
     },
     {
       title: "Issue Date",
       dataIndex: "issueDate",
       key: "issueDate",
-      render: (date) => formatDate(date),
-      sorter: (a, b) =>
-        new Date(a.issueDate).getTime() - new Date(b.issueDate).getTime(),
-      responsive: ["md"], // Hide on small screens
+      render: (date) => (
+        <span className="text-gray-500">{formatDate(date)}</span>
+      ),
+      responsive: ["md"],
     },
     {
       title: "Due Date",
       dataIndex: "dueDate",
       key: "dueDate",
-      render: (date) => formatDate(date),
-      sorter: (a, b) =>
-        new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
+      render: (date) => (
+        <span className="text-gray-500">{formatDate(date)}</span>
+      ),
       responsive: ["lg"],
     },
     {
@@ -200,49 +238,33 @@ const InvoicesPage = () => {
       sorter: (a, b) => a.total - b.total,
     },
     {
-      title: "Balance",
-      dataIndex: "balance",
-      key: "balance",
-      align: "right",
-      render: (amount) => (
-        <Text type="secondary">{formatCurrency(amount, "EUR")}</Text>
-      ),
-      responsive: ["sm"],
-    },
-    {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      align: "center",
-      render: (status) => (
-        <Tag
-          color={getStatusColor(status)}
-          style={{ minWidth: 60, textAlign: "center" }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </Tag>
-      ),
+      render: (status) => getStatusTag(status),
       filters: [
         { text: "Paid", value: "paid" },
         { text: "Overdue", value: "overdue" },
         { text: "Sent", value: "sent" },
-        { text: "Draft", value: "draft" },
       ],
       onFilter: (value, record) => record.status === value,
     },
     {
-      title: "Actions",
+      title: "",
       key: "actions",
       width: 50,
       render: (_, record) => (
         <Dropdown menu={{ items: getActionMenu(record) }} trigger={["click"]}>
-          <Button type="text" icon={<MoreVertical size={16} />} />
+          <Button
+            type="text"
+            icon={<MoreHorizontal size={18} className="text-gray-400" />}
+          />
         </Dropdown>
       ),
     },
   ];
 
-  // Calculations for Statistics
+  // Stats Calculation
   const stats = {
     total: invoices.length,
     paid: invoices
@@ -257,111 +279,221 @@ const InvoicesPage = () => {
   };
 
   return (
-    <MainLayout>
-      <Space direction="vertical" size="middle" className="w-full">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <Title level={2} style={{ margin: 0 }}>
-              Invoices
-            </Title>
-            <Text type="secondary">Manage your invoices and payments</Text>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: COLORS.primary,
+          borderRadius: 12,
+          fontFamily: "inherit",
+        },
+        components: {
+          Button: {
+            controlHeightLG: 48,
+            fontWeight: 600,
+          },
+          Input: {
+            controlHeightLG: 48,
+            colorBorder: "#E2E8F0",
+            activeBorderColor: COLORS.primary,
+          },
+          Select: {
+            controlHeightLG: 48,
+          },
+          Table: {
+            headerBg: "#FAFAFA",
+            headerColor: "#64748B",
+            headerSplitColor: "transparent",
+            fontWeightStrong: 500,
+          },
+          Card: {
+            borderless: true, // Use shadow instead of border for cleaner look
+            boxShadowTertiary: "0 4px 20px rgba(0,0,0,0.03)",
+          },
+        },
+      }}
+    >
+      <MainLayout>
+        <Space
+          direction="vertical"
+          size="large"
+          className="w-full max-w-[1600px] mx-auto"
+        >
+          {/* Header */}
+          <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+            <div>
+              <Title level={2} style={{ margin: 0, color: "#111827" }}>
+                Invoices
+              </Title>
+              <Text type="secondary">
+                Manage your billing and view payment statuses.
+              </Text>
+            </div>
+            <div className="flex gap-3">
+              <Button
+                size="large"
+                className="bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-gray-800"
+              >
+                Export
+              </Button>
+              <Button
+                type="primary"
+                icon={<Plus size={18} />}
+                size="large"
+                className="shadow-lg shadow-indigo-200"
+                onClick={() => router.push("/invoices/new")}
+              >
+                Create Invoice
+              </Button>
+            </div>
           </div>
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            className="bg-teal-600 hover:bg-teal-700"
-            size="large"
-            onClick={() => router.push("/invoices/new")}
-          >
-            Create Invoice
-          </Button>
-        </div>
 
-        {/* Filters Bar */}
-        <Card bodyStyle={{ padding: "16px" }}>
-          <div className="flex flex-col md:flex-row gap-4">
-            <Input
-              placeholder="Search invoices..."
-              prefix={<Search size={16} className="text-gray-400" />}
-              className="md:w-64"
-              allowClear
+          {/* Statistics Cards */}
+          <Row gutter={[20, 20]}>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="hover:shadow-md transition-all duration-300">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-[#F4F2FF] text-[#6C5DD3]">
+                    <FileText size={24} />
+                  </div>
+                  <div>
+                    <Text
+                      type="secondary"
+                      className="text-xs font-semibold uppercase tracking-wider"
+                    >
+                      Total Invoices
+                    </Text>
+                    <div className="text-2xl font-bold text-gray-800">
+                      {stats.total}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="hover:shadow-md transition-all duration-300">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-green-50 text-green-600">
+                    <CheckCircle size={24} />
+                  </div>
+                  <div>
+                    <Text
+                      type="secondary"
+                      className="text-xs font-semibold uppercase tracking-wider"
+                    >
+                      Paid Amount
+                    </Text>
+                    <div className="text-2xl font-bold text-gray-800">
+                      {formatCurrency(stats.paid, "EUR")}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="hover:shadow-md transition-all duration-300">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
+                    <Clock size={24} />
+                  </div>
+                  <div>
+                    <Text
+                      type="secondary"
+                      className="text-xs font-semibold uppercase tracking-wider"
+                    >
+                      Pending
+                    </Text>
+                    <div className="text-2xl font-bold text-gray-800">
+                      {formatCurrency(stats.pending, "EUR")}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </Col>
+            <Col xs={24} sm={12} md={6}>
+              <Card className="hover:shadow-md transition-all duration-300">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-red-50 text-red-500">
+                    <AlertCircle size={24} />
+                  </div>
+                  <div>
+                    <Text
+                      type="secondary"
+                      className="text-xs font-semibold uppercase tracking-wider"
+                    >
+                      Overdue
+                    </Text>
+                    <div className="text-2xl font-bold text-gray-800">
+                      {formatCurrency(stats.overdue, "EUR")}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+
+          {/* Content Area */}
+          <Card bodyStyle={{ padding: "24px" }} className="shadow-sm">
+            {/* Filters */}
+            <div className="flex flex-col md:flex-row gap-4 mb-6">
+              <Input
+                size="large"
+                placeholder="Search by invoice number or customer..."
+                prefix={<Search size={18} className="text-gray-400 mr-2" />}
+                className="md:w-80"
+                allowClear
+              />
+              <Select
+                size="large"
+                placeholder="Filter by Status"
+                className="md:w-48"
+                allowClear
+              >
+                <Option value="draft">Draft</Option>
+                <Option value="sent">Sent</Option>
+                <Option value="paid">Paid</Option>
+                <Option value="overdue">Overdue</Option>
+              </Select>
+              <Select
+                size="large"
+                placeholder="Time Period"
+                className="md:w-48"
+                defaultValue="all"
+              >
+                <Option value="all">All Time</Option>
+                <Option value="month">This Month</Option>
+                <Option value="year">This Year</Option>
+              </Select>
+              <Button
+                size="large"
+                icon={<Filter size={18} />}
+                className="ml-auto text-gray-500"
+              >
+                Filters
+              </Button>
+            </div>
+
+            {/* Table */}
+            <Table
+              columns={columns}
+              dataSource={invoices}
+              loading={loading}
+              scroll={{ x: 800 }}
+              rowClassName="hover:bg-gray-50 transition-colors"
+              pagination={{
+                total: invoices.length,
+                pageSize: 10,
+                showSizeChanger: true,
+                showTotal: (total) => (
+                  <span className="text-gray-500">
+                    Showing {total} invoices
+                  </span>
+                ),
+              }}
             />
-            <Select placeholder="Status" className="md:w-40" allowClear>
-              <Option value="draft">Draft</Option>
-              <Option value="sent">Sent</Option>
-              <Option value="paid">Paid</Option>
-              <Option value="overdue">Overdue</Option>
-            </Select>
-            <Select placeholder="Date Range" className="md:w-40" allowClear>
-              <Option value="today">Today</Option>
-              <Option value="week">This Week</Option>
-              <Option value="month">This Month</Option>
-              <Option value="year">This Year</Option>
-            </Select>
-            <Button icon={<Filter size={16} />}>More Filters</Button>
-          </div>
-        </Card>
-
-        {/* Statistics Cards */}
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} md={6}>
-            <Card bordered={false}>
-              <Statistic title="Total Invoices" value={stats.total} />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} md={6}>
-            <Card bordered={false}>
-              <Statistic
-                title="Paid"
-                value={stats.paid}
-                precision={2}
-                prefix="€"
-                valueStyle={{ color: token.colorSuccess }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} md={6}>
-            <Card bordered={false}>
-              <Statistic
-                title="Pending"
-                value={stats.pending}
-                precision={2}
-                prefix="€"
-                valueStyle={{ color: token.colorInfo }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} md={6}>
-            <Card bordered={false}>
-              <Statistic
-                title="Overdue"
-                value={stats.overdue}
-                precision={2}
-                prefix="€"
-                valueStyle={{ color: token.colorError }}
-              />
-            </Card>
-          </Col>
-        </Row>
-
-        {/* Main Table */}
-        <Card bodyStyle={{ padding: 0 }}>
-          <Table
-            columns={columns}
-            dataSource={invoices}
-            loading={loading}
-            scroll={{ x: 800 }} // Allows horizontal scroll on mobile
-            pagination={{
-              total: invoices.length,
-              pageSize: 10,
-              showSizeChanger: true,
-              showTotal: (total) => `Total ${total} items`,
-            }}
-          />
-        </Card>
-      </Space>
-    </MainLayout>
+          </Card>
+        </Space>
+      </MainLayout>
+    </ConfigProvider>
   );
 };
 
