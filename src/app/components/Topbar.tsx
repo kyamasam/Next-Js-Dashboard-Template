@@ -1,38 +1,39 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Search, Bell, Calendar, Menu } from 'lucide-react';
-import { Input, Badge, Avatar, Dropdown } from 'antd';
-import { useAuthStore, useUIStore } from '../store';
-import type { MenuProps } from 'antd';
+import type { MenuProps } from "antd";
+import { Avatar, Badge, Dropdown, Input } from "antd";
+import { Bell, Calendar, Menu, Search } from "lucide-react";
+import React from "react";
+import { useAuthStore, useUIStore } from "../store";
 
 export const Topbar: React.FC = () => {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const { toggleSidebar } = useUIStore();
 
-  const userMenuItems: MenuProps['items'] = [
+  const userMenuItems: MenuProps["items"] = [
     {
-      key: 'profile',
-      label: 'Profile',
+      key: "profile",
+      label: "Profile",
     },
     {
-      key: 'settings',
-      label: 'Settings',
+      key: "settings",
+      label: "Settings",
     },
     {
-      type: 'divider',
+      type: "divider",
     },
     {
-      key: 'logout',
-      label: 'Logout',
+      key: "logout",
+      label: "Logout",
       danger: true,
+      onClick: () => logout(),
     },
   ];
 
-  const today = new Date().toLocaleDateString('en-US', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
+  const today = new Date().toLocaleDateString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
 
   return (
@@ -64,17 +65,16 @@ export const Topbar: React.FC = () => {
         </div>
 
         {/* Notifications */}
-        <button className="p-2 rounded-lg hover:bg-gray-100 relative">
-          <Badge count={3} size="small">
-            <Bell className="w-5 h-5 text-gray-600" />
-          </Badge>
-        </button>
+        <Badge count={3} size="small">
+          <Bell className="w-5 h-5 " />
+        </Badge>
 
         {/* User Profile */}
         <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
           <div className="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 rounded-lg p-2">
             <Avatar className="bg-teal-600">
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
+              {user?.firstName?.[0]}
+              {user?.lastName?.[0]}
             </Avatar>
             <div className="hidden md:block">
               <p className="text-sm font-medium text-gray-800">

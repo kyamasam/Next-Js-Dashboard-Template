@@ -1,153 +1,273 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Button, ConfigProvider, Drawer, Layout, Menu, theme } from "antd";
 import {
-  LayoutDashboard,
+  BarChart3,
   FileText,
-  Users,
+  LayoutDashboard,
+  LogOut,
+  Menu as MenuIcon,
   Package,
+  PieChart,
   Receipt,
   Settings,
-  LogOut,
-  Menu,
-} from 'lucide-react';
-import { useAuthStore, useUIStore } from '../store';
-import { useRouter } from 'next/navigation';
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { useAuthStore, useUIStore } from "../store";
 
-interface MenuItem {
+const { Sider } = Layout;
+
+// 0. Define the Palette
+const COLORS = {
+  primary: "#6C5DD3", // Nucleus Purple
+  // NEW: Subtle Cool Blue Background
+  sidebarBg: "#F4F7FE",
+  // Active item becomes a White "Card"
+  activeItemBg: "#FFFFFF",
+  // Hover state is a slightly deeper blue tint
+  hoverItemBg: "#E6EEFA",
+};
+
+interface MenuItemData {
   key: string;
   label: string;
-  icon: React.ReactNode;
-  path: string;
+  icon?: React.ReactNode;
+  path?: string;
+  children?: MenuItemData[];
 }
 
-const menuItems: MenuItem[] = [
+const menuData: MenuItemData[] = [
   {
-    key: 'dashboard',
-    label: 'Dashboard',
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    path: '/dashboard',
+    key: "dashboard",
+    label: "Dashboard",
+    icon: <LayoutDashboard size={18} />,
+    path: "/dashboard",
   },
   {
-    key: 'invoices',
-    label: 'Invoices',
-    icon: <FileText className="w-5 h-5" />,
-    path: '/invoices',
+    key: "invoices",
+    label: "Invoices",
+    icon: <FileText size={18} />,
+    path: "/invoices",
   },
   {
-    key: 'customers',
-    label: 'Customers',
-    icon: <Users className="w-5 h-5" />,
-    path: '/customers',
+    key: "customers",
+    label: "Customers",
+    icon: <Users size={18} />,
+    path: "/customers",
   },
   {
-    key: 'products',
-    label: 'Products',
-    icon: <Package className="w-5 h-5" />,
-    path: '/products',
+    key: "products",
+    label: "Products",
+    icon: <Package size={18} />,
+    path: "/products",
   },
   {
-    key: 'tax-management',
-    label: 'Tax Management',
-    icon: <Receipt className="w-5 h-5" />,
-    path: '/tax-management',
+    key: "reports",
+    label: "Reports",
+    icon: <BarChart3 size={18} />,
+    children: [
+      {
+        key: "sales-reports",
+        label: "Sales Analysis",
+        icon: <TrendingUp size={16} />,
+        path: "/reports/sales",
+      },
+      {
+        key: "expense-reports",
+        label: "Expenses",
+        icon: <PieChart size={16} />,
+        path: "/reports/expenses",
+      },
+    ],
   },
   {
-    key: 'settings',
-    label: 'Settings',
-    icon: <Settings className="w-5 h-5" />,
-    path: '/settings',
+    key: "tax-management",
+    label: "Tax Management",
+    icon: <Receipt size={18} />,
+    path: "/tax-management",
+  },
+  {
+    key: "settings",
+    label: "Settings",
+    icon: <Settings size={18} />,
+    path: "/settings",
   },
 ];
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const { logout } = useAuthStore();
   const { sidebarCollapsed, toggleSidebar } = useUIStore();
-  const router = useRouter();
+  const { token } = theme.useToken();
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 1024);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const mapMenuItems = (items: MenuItemData[]): any[] => {
+    return items.map((item) => {
+      if (item.children) {
+        return {
+          key: item.key,
+          icon: item.icon,
+          label: item.label,
+          children: mapMenuItems(item.children),
+        };
+      }
+      return {
+        key: item.path || item.key,
+        icon: item.icon,
+        label: <Link href={item.path!}>{item.label}</Link>,
+      };
+    });
+  };
+
+  const menuItems = mapMenuItems(menuData);
 
   const handleLogout = () => {
     logout();
-    router.push('/login');
+    router.push("/login");
   };
 
-  return (
-    <>
-      {/* Mobile overlay */}
-      {!sidebarCollapsed && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={toggleSidebar}
+  const SidebarContent = (
+    <div className="flex flex-col h-full">
+      {/* Logo Section */}
+      <div className="flex items-center justify-between px-6 h-20 transition-all">
+        {(!sidebarCollapsed || isMobile) && (
+          <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+              style={{ backgroundColor: COLORS.primary }}
+            >
+              <span className="text-white font-bold text-lg">S</span>
+            </div>
+            <span className="font-bold text-xl text-gray-800 tracking-tight">
+              Sequence
+            </span>
+          </div>
+        )}
+
+        {!isMobile && (
+          <Button
+            type="text"
+            icon={<MenuIcon size={20} className="text-gray-500" />}
+            onClick={toggleSidebar}
+            className={sidebarCollapsed ? "mx-auto" : ""}
+          />
+        )}
+      </div>
+
+      {/* Navigation Menu */}
+      <div className="flex-1 overflow-y-auto py-2">
+        {(!sidebarCollapsed || isMobile) && (
+          <div className="px-6 mb-3 text-[11px] font-bold text-gray-400 uppercase tracking-widest">
+            General
+          </div>
+        )}
+        <Menu
+          mode="inline"
+          selectedKeys={[pathname]}
+          items={menuItems}
+          style={{ borderRight: 0, background: "transparent" }}
+          className="px-3"
         />
+      </div>
+
+      {/* Logout Section */}
+      <div className="p-4 mx-2 mb-2">
+        <Button
+          type="text"
+          danger
+          block={!sidebarCollapsed || isMobile}
+          icon={<LogOut size={18} />}
+          onClick={handleLogout}
+          className="flex items-center justify-center sm:justify-start h-11 hover:bg-red-50 rounded-xl"
+        >
+          {(!sidebarCollapsed || isMobile) && (
+            <span className="ml-3 font-medium">Logout</span>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: COLORS.primary,
+        },
+        components: {
+          Menu: {
+            // Active State: White card
+            itemSelectedBg: COLORS.activeItemBg,
+            itemSelectedColor: COLORS.primary,
+
+            // Hover State: Subtle Blue Tint
+            itemHoverBg: COLORS.hoverItemBg,
+
+            // Shape & Spacing
+            itemBorderRadius: 12,
+            itemMarginInline: 12,
+            itemHeight: 48,
+
+            // Typography
+            fontSize: 14,
+            iconSize: 18,
+
+            // Submenu styling
+            subMenuItemBg: "transparent",
+          },
+          Drawer: {
+            colorBgElevated: COLORS.sidebarBg,
+          },
+        },
+      }}
+    >
+      {/* Mobile: Drawer */}
+      {isMobile ? (
+        <Drawer
+          placement="left"
+          closable={false}
+          onClose={toggleSidebar}
+          open={!sidebarCollapsed}
+          width={256}
+          styles={{ body: { padding: 0 } }}
+        >
+          {SidebarContent}
+        </Drawer>
+      ) : (
+        /* Desktop: Sider */
+        <Sider
+          trigger={null}
+          collapsible
+          collapsed={sidebarCollapsed}
+          width={260}
+          collapsedWidth={88}
+          className="h-screen fixed left-0 top-0 z-50"
+          style={{
+            backgroundColor: COLORS.sidebarBg, // <-- THE SUBTLE BLUE BG
+            borderRight: "1px solid rgba(0,0,0,0.03)", // Very subtle border
+            position: "fixed",
+            height: "100vh",
+            left: 0,
+            top: 0,
+            zIndex: 50,
+          }}
+        >
+          {SidebarContent}
+        </Sider>
       )}
-
-      {/* Sidebar */}
-      <aside
-        className={`fixed left-0 top-0 h-full bg-white border-r border-gray-200 z-50 transition-transform duration-300 ${
-          sidebarCollapsed ? '-translate-x-full lg:translate-x-0 lg:w-20' : 'translate-x-0 w-64'
-        }`}
-      >
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200">
-            {!sidebarCollapsed && (
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">S</span>
-                </div>
-                <span className="font-bold text-xl text-gray-800">Sequence</span>
-              </div>
-            )}
-            <button
-              onClick={toggleSidebar}
-              className="p-2 rounded-lg hover:bg-gray-100 lg:block"
-            >
-              <Menu className="w-5 h-5 text-gray-600" />
-            </button>
-          </div>
-
-          {/* Menu Items */}
-          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
-              {sidebarCollapsed ? '' : 'General'}
-            </p>
-            {menuItems.map((item) => {
-              const isActive = pathname === item.path;
-              return (
-                <Link
-                  key={item.key}
-                  href={item.path}
-                  className={`flex items-center px-3 py-2.5 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-teal-50 text-teal-700'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  } ${sidebarCollapsed ? 'justify-center' : 'space-x-3'}`}
-                  title={sidebarCollapsed ? item.label : ''}
-                >
-                  {item.icon}
-                  {!sidebarCollapsed && <span className="font-medium">{item.label}</span>}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Logout */}
-          <div className="p-3 border-t border-gray-200">
-            <button
-              onClick={handleLogout}
-              className={`flex items-center w-full px-3 py-2.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors ${
-                sidebarCollapsed ? 'justify-center' : 'space-x-3'
-              }`}
-              title={sidebarCollapsed ? 'Logout' : ''}
-            >
-              <LogOut className="w-5 h-5" />
-              {!sidebarCollapsed && <span className="font-medium">Logout</span>}
-            </button>
-          </div>
-        </div>
-      </aside>
-    </>
+    </ConfigProvider>
   );
 };

@@ -125,7 +125,13 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        authApi.logout();
+        // Clear local storage items that are not handled by the persist middleware
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('token');
+          localStorage.removeItem('refresh');
+        }
+
+        // Reset the state. The persist middleware will automatically clear 'auth-storage'.
         set({
           user: null,
           token: null,
@@ -133,6 +139,9 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
           error: null,
         });
+
+        // This would handle server-side session invalidation if a real backend were in use.
+        authApi.logout();
       },
 
       clearError: () => set({ error: null }),

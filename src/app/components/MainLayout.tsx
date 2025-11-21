@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useEffect } from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -10,6 +9,7 @@ import { ConfigProvider } from 'antd';
 interface MainLayoutProps {
   children: React.ReactNode;
 }
+
 
 export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const { sidebarCollapsed } = useUIStore();

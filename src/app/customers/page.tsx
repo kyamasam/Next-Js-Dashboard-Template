@@ -1,13 +1,38 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import { Card, Table, Button, Tag, Input, Modal, Form, Space, Dropdown, message } from 'antd';
-import { Plus, Search, Mail, Phone, MapPin, MoreVertical, Edit, Trash2 } from 'lucide-react';
-import { MainLayout } from '../components';
-import { useUIStore } from '../store';
-import { useAuth } from '../hooks/useAuth';
-import { formatCurrency } from '../utils/format';
-import type { MenuProps } from 'antd';
+import type { MenuProps } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Dropdown,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Space,
+  Statistic,
+  Table,
+  Tag,
+  Typography,
+} from "antd";
+import {
+  Edit,
+  Mail,
+  MapPin,
+  MoreVertical,
+  Phone,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { MainLayout } from "../components";
+import { useAuth } from "../hooks/useAuth";
+import { useUIStore } from "../store";
+import { formatCurrency } from "../utils/format";
+
+const { Title, Text } = Typography;
 
 const CustomersPage = () => {
   const { setBreadcrumbs } = useUIStore();
@@ -19,55 +44,55 @@ const CustomersPage = () => {
   useAuth(true);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: 'Customers' }]);
+    setBreadcrumbs([{ label: "Customers" }]);
   }, [setBreadcrumbs]);
 
   // Mock data
   const customers = [
     {
-      key: '1',
-      id: 'CUST-001',
-      name: 'Acme Corporation',
-      email: 'contact@acme.com',
-      phone: '+1 (555) 123-4567',
-      address: '123 Business St, New York, NY 10001',
-      status: 'active',
+      key: "1",
+      id: "CUST-001",
+      name: "Acme Corporation",
+      email: "contact@acme.com",
+      phone: "+1 (555) 123-4567",
+      address: "123 Business St, New York, NY 10001",
+      status: "active",
       totalInvoiced: 45000,
       totalPaid: 40000,
       balance: 5000,
     },
     {
-      key: '2',
-      id: 'CUST-002',
-      name: 'TechStart Inc.',
-      email: 'info@techstart.com',
-      phone: '+1 (555) 234-5678',
-      address: '456 Tech Ave, San Francisco, CA 94102',
-      status: 'active',
+      key: "2",
+      id: "CUST-002",
+      name: "TechStart Inc.",
+      email: "info@techstart.com",
+      phone: "+1 (555) 234-5678",
+      address: "456 Tech Ave, San Francisco, CA 94102",
+      status: "active",
       totalInvoiced: 28500,
       totalPaid: 28500,
       balance: 0,
     },
     {
-      key: '3',
-      id: 'CUST-003',
-      name: 'Global Solutions',
-      email: 'hello@global.com',
-      phone: '+1 (555) 345-6789',
-      address: '789 Global Rd, Boston, MA 02101',
-      status: 'active',
+      key: "3",
+      id: "CUST-003",
+      name: "Global Solutions",
+      email: "hello@global.com",
+      phone: "+1 (555) 345-6789",
+      address: "789 Global Rd, Boston, MA 02101",
+      status: "active",
       totalInvoiced: 62000,
       totalPaid: 50000,
       balance: 12000,
     },
     {
-      key: '4',
-      id: 'CUST-004',
-      name: 'Design Studio',
-      email: 'studio@design.com',
-      phone: '+1 (555) 456-7890',
-      address: '321 Creative Ln, Austin, TX 78701',
-      status: 'inactive',
+      key: "4",
+      id: "CUST-004",
+      name: "Design Studio",
+      email: "studio@design.com",
+      phone: "+1 (555) 456-7890",
+      address: "321 Creative Ln, Austin, TX 78701",
+      status: "inactive",
       totalInvoiced: 12200,
       totalPaid: 12200,
       balance: 0,
@@ -88,107 +113,116 @@ const CustomersPage = () => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      message.success('Customer created successfully!');
+      message.success("Customer created successfully!");
       setIsModalOpen(false);
       form.resetFields();
     } catch (error) {
-      message.error('Failed to create customer');
+      message.error("Failed to create customer");
     } finally {
       setLoading(false);
     }
   };
 
-  const getActionMenu = (record: any): MenuProps['items'] => [
+  const getActionMenu = (record: any): MenuProps["items"] => [
     {
-      key: 'edit',
-      icon: <Edit className="w-4 h-4" />,
-      label: 'Edit',
+      key: "edit",
+      icon: <Edit size={16} />,
+      label: "Edit",
     },
     {
-      type: 'divider',
+      type: "divider",
     },
     {
-      key: 'delete',
-      icon: <Trash2 className="w-4 h-4" />,
-      label: 'Delete',
+      key: "delete",
+      icon: <Trash2 size={16} />,
+      label: "Delete",
       danger: true,
     },
   ];
 
   const columns = [
     {
-      title: 'Customer',
-      dataIndex: 'name',
-      key: 'name',
+      title: "Customer",
+      dataIndex: "name",
+      key: "name",
       render: (text: string, record: any) => (
-        <div>
-          <div className="font-medium text-gray-800">{text}</div>
-          <div className="text-sm text-gray-500 flex items-center space-x-1">
-            <Mail className="w-3 h-3" />
-            <span>{record.email}</span>
-          </div>
-        </div>
+        <>
+          <Text strong>{text}</Text>
+          <br />
+          <Text type="secondary">
+            <Space size="small" align="center">
+              <Mail size={14} />
+              <span>{record.email}</span>
+            </Space>
+          </Text>
+        </>
       ),
     },
     {
-      title: 'Contact',
-      dataIndex: 'phone',
-      key: 'phone',
+      title: "Contact",
+      dataIndex: "phone",
+      key: "phone",
       render: (text: string, record: any) => (
-        <div>
-          <div className="flex items-center space-x-1 mb-1">
-            <Phone className="w-3 h-3 text-gray-500" />
-            <span className="text-sm">{text}</span>
-          </div>
-          <div className="flex items-center space-x-1">
-            <MapPin className="w-3 h-3 text-gray-500" />
-            <span className="text-xs text-gray-500">{record.address}</span>
-          </div>
-        </div>
+        <Space direction="vertical" size={0}>
+          <Space size="small" align="center">
+            <Phone size={14} />
+            <Text>{text}</Text>
+          </Space>
+          <Space size="small" align="start">
+            <MapPin size={14} style={{ flexShrink: 0, marginTop: 4 }} />
+            <Text type="secondary">{record.address}</Text>
+          </Space>
+        </Space>
       ),
     },
     {
-      title: 'Total Invoiced',
-      dataIndex: 'totalInvoiced',
-      key: 'totalInvoiced',
+      title: "Total Invoiced",
+      dataIndex: "totalInvoiced",
+      key: "totalInvoiced",
+      align: "right",
       render: (amount: number) => (
-        <span className="font-semibold">{formatCurrency(amount, 'EUR')}</span>
+        <Text strong>{formatCurrency(amount, "EUR")}</Text>
       ),
     },
     {
-      title: 'Total Paid',
-      dataIndex: 'totalPaid',
-      key: 'totalPaid',
+      title: "Total Paid",
+      dataIndex: "totalPaid",
+      key: "totalPaid",
+      align: "right",
       render: (amount: number) => (
-        <span className="text-green-600 font-semibold">{formatCurrency(amount, 'EUR')}</span>
+        <Text style={{ color: "#3f8600" }} strong>
+          {formatCurrency(amount, "EUR")}
+        </Text>
       ),
     },
     {
-      title: 'Balance',
-      dataIndex: 'balance',
-      key: 'balance',
+      title: "Balance",
+      dataIndex: "balance",
+      key: "balance",
+      align: "right",
       render: (amount: number) => (
-        <span className={`font-semibold ${amount > 0 ? 'text-red-600' : 'text-gray-600'}`}>
-          {formatCurrency(amount, 'EUR')}
-        </span>
+        <Text style={{ color: amount > 0 ? "#cf1322" : undefined }} strong>
+          {formatCurrency(amount, "EUR")}
+        </Text>
       ),
     },
     {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
       render: (status: string) => (
-        <Tag color={status === 'active' ? 'success' : 'default'}>
+        <Tag color={status === "active" ? "success" : "default"}>
           {status.charAt(0).toUpperCase() + status.slice(1)}
         </Tag>
       ),
     },
     {
-      title: 'Actions',
-      key: 'actions',
+      title: "Actions",
+      key: "actions",
+      align: "center",
       render: (_: any, record: any) => (
-        <Dropdown menu={{ items: getActionMenu(record) }} trigger={['click']}>
-          <Button type="text" icon={<MoreVertical className="w-4 h-4" />} />
+        <Dropdown menu={{ items: getActionMenu(record) }} trigger={["click"]}>
+          <Button type="text" icon={<MoreVertical size={16} />} />
         </Dropdown>
       ),
     },
@@ -196,87 +230,86 @@ const CustomersPage = () => {
 
   return (
     <MainLayout>
-      <div className="space-y-6">
+      <Space direction="vertical" size="large" style={{ width: "100%" }}>
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">Customers</h1>
-            <p className="text-gray-600">Manage your customer database</p>
-          </div>
-          <Button
-            type="primary"
-            icon={<Plus className="w-4 h-4" />}
-            className="bg-teal-600 hover:bg-teal-700"
-            onClick={showModal}
-          >
-            Add Customer
-          </Button>
-        </div>
+        <Row align="middle" justify="space-between">
+          <Col>
+            <Title level={2}>Customers</Title>
+            <Text type="secondary">Manage your customer database</Text>
+          </Col>
+          <Col>
+            <Button
+              type="primary"
+              icon={<Plus size={16} />}
+              onClick={showModal}
+            >
+              Add Customer
+            </Button>
+          </Col>
+        </Row>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
-            <div className="text-center">
-              <p className="text-gray-600 text-sm mb-1">Total Customers</p>
-              <h3 className="text-2xl font-bold text-gray-800">{customers.length}</h3>
-            </div>
-          </Card>
-          <Card>
-            <div className="text-center">
-              <p className="text-gray-600 text-sm mb-1">Active</p>
-              <h3 className="text-2xl font-bold text-green-600">
-                {customers.filter((c) => c.status === 'active').length}
-              </h3>
-            </div>
-          </Card>
-          <Card>
-            <div className="text-center">
-              <p className="text-gray-600 text-sm mb-1">Total Revenue</p>
-              <h3 className="text-xl font-bold text-teal-600">
-                {formatCurrency(
-                  customers.reduce((sum, c) => sum + c.totalPaid, 0),
-                  'EUR'
-                )}
-              </h3>
-            </div>
-          </Card>
-          <Card>
-            <div className="text-center">
-              <p className="text-gray-600 text-sm mb-1">Outstanding</p>
-              <h3 className="text-xl font-bold text-red-600">
-                {formatCurrency(
-                  customers.reduce((sum, c) => sum + c.balance, 0),
-                  'EUR'
-                )}
-              </h3>
-            </div>
-          </Card>
-        </div>
-
-        {/* Search */}
-        <Card>
-          <Input
-            placeholder="Search customers..."
-            prefix={<Search className="w-4 h-4 text-gray-400" />}
-            className="max-w-md"
-          />
-        </Card>
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12} md={6}>
+            <Card>
+              <Statistic title="Total Customers" value={customers.length} />
+            </Card>
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Card>
+              <Statistic
+                title="Active"
+                value={customers.filter((c) => c.status === "active").length}
+                valueStyle={{ color: "#3f8600" }}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Card>
+              <Statistic
+                title="Total Revenue"
+                value={customers.reduce((sum, c) => sum + c.totalPaid, 0)}
+                formatter={(value) => formatCurrency(value as number, "EUR")}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Card>
+              <Statistic
+                title="Outstanding"
+                value={customers.reduce((sum, c) => sum + c.balance, 0)}
+                formatter={(value) => formatCurrency(value as number, "EUR")}
+                valueStyle={{ color: "#cf1322" }}
+              />
+            </Card>
+          </Col>
+        </Row>
 
         {/* Table */}
-        <Card>
-          <Table
-            columns={columns}
-            dataSource={customers}
-            loading={loading}
-            pagination={{
-              total: customers.length,
-              pageSize: 10,
-              showSizeChanger: true,
-              showTotal: (total) => `Total ${total} items`,
-            }}
-          />
-        </Card>
-      </div>
+        {/* <Card
+          title="All Customers"
+          extra={
+            <Input
+              placeholder="Search customers..."
+              prefix={<Search size={16} style={{ color: 'rgba(0,0,0,.25)' }} />}
+              style={{ width: 250 }}
+              allowClear
+            />
+          }
+        > */}
+        <Table
+          columns={columns}
+          dataSource={customers}
+          loading={loading}
+          pagination={{
+            total: customers.length,
+            pageSize: 10,
+            showSizeChanger: true,
+            showTotal: (total) => `Total ${total} items`,
+          }}
+        />
+        {/* </Card> */}
+      </Space>
 
       {/* Add Customer Modal */}
       <Modal
@@ -295,44 +328,51 @@ const CustomersPage = () => {
           <Form.Item
             name="name"
             label="Customer Name"
-            rules={[{ required: true, message: 'Please enter customer name' }]}
+            rules={[{ required: true, message: "Please enter customer name" }]}
           >
             <Input placeholder="Acme Corporation" size="large" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
-            <Form.Item
-              name="email"
-              label="Email"
-              rules={[
-                { required: true, message: 'Required' },
-                { type: 'email', message: 'Invalid email' },
-              ]}
-            >
-              <Input
-                prefix={<Mail className="w-4 h-4 text-gray-400" />}
-                placeholder="contact@acme.com"
-                size="large"
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="phone"
-              label="Phone"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <Input
-                prefix={<Phone className="w-4 h-4 text-gray-400" />}
-                placeholder="+1 (555) 123-4567"
-                size="large"
-              />
-            </Form.Item>
-          </div>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="email"
+                label="Email"
+                rules={[
+                  { required: true, message: "Required" },
+                  { type: "email", message: "Invalid email" },
+                ]}
+              >
+                <Input
+                  prefix={
+                    <Mail size={16} style={{ color: "rgba(0,0,0,.25)" }} />
+                  }
+                  placeholder="contact@acme.com"
+                  size="large"
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="phone"
+                label="Phone"
+                rules={[{ required: true, message: "Required" }]}
+              >
+                <Input
+                  prefix={
+                    <Phone size={16} style={{ color: "rgba(0,0,0,.25)" }} />
+                  }
+                  placeholder="+1 (555) 123-4567"
+                  size="large"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
           <Form.Item
             name="address"
             label="Address"
-            rules={[{ required: true, message: 'Please enter address' }]}
+            rules={[{ required: true, message: "Please enter address" }]}
           >
             <Input.TextArea
               placeholder="123 Business St, New York, NY 10001"
@@ -340,15 +380,10 @@ const CustomersPage = () => {
             />
           </Form.Item>
 
-          <Form.Item className="mb-0">
-            <Space className="w-full justify-end">
+          <Form.Item style={{ marginBottom: 0 }}>
+            <Space style={{ width: "100%", justifyContent: "flex-end" }}>
               <Button onClick={handleCancel}>Cancel</Button>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={loading}
-                className="bg-teal-600 hover:bg-teal-700"
-              >
+              <Button type="primary" htmlType="submit" loading={loading}>
                 Add Customer
               </Button>
             </Space>

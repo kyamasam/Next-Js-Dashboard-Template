@@ -1,268 +1,396 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Form, Input, Button, Select, Steps, message } from 'antd';
-import { Building2, Mail, Phone, MapPin, DollarSign } from 'lucide-react';
-import { useCompanyStore } from '../store';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '../hooks/useAuth';
+import {
+  AutoComplete,
+  Button,
+  ConfigProvider,
+  Form,
+  Input,
+  message,
+  Select,
+  Steps,
+  Typography,
+  Upload,
+} from "antd";
+import type { UploadChangeParam } from "antd/es/upload";
+import type { RcFile, UploadFile, UploadProps } from "antd/es/upload/interface";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle,
+  DollarSign,
+  MapPin,
+  UploadCloud,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { useCompanyStore } from "../store";
 
-const { Step } = Steps;
-const { TextArea } = Input;
+const { Option } = Select;
+const { Title, Text } = Typography;
+
+// Mock Google Places predictions
+const mockLocationPredictions = [
+  { value: "Nairobi, Kenya", label: "Nairobi, Kenya" },
+  { value: "Mombasa, Kenya", label: "Mombasa, Kenya" },
+  { value: "Kisumu, Kenya", label: "Kisumu, Kenya" },
+  { value: "London, UK", label: "London, UK" },
+  { value: "New York, NY, USA", label: "New York, NY, USA" },
+];
 
 const OnboardingPage = () => {
   const [loading, setLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [imageUrl, setImageUrl] = useState<string>();
+  const [options, setOptions] = useState<{ value: string; label: string }[]>(
+    []
+  );
+
   const [form] = Form.useForm();
   const { completeOnboarding, isOnboarded } = useCompanyStore();
   const router = useRouter();
 
-  // Ensure user is authenticated
   useAuth(true);
 
-  // Redirect if already onboarded
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOnboarded) {
-      router.push('/dashboard');
+      router.push("/dashboard");
     }
   }, [isOnboarded, router]);
 
-  const onFinish = async (values: any) => {
-    setLoading(true);
-    try {
-      await completeOnboarding({
-        companyName: values.companyName,
-        email: values.email,
-        phone: values.phone,
-        address: values.address,
-        city: values.city,
-        state: values.state,
-        zipCode: values.zipCode,
-        country: values.country,
-        taxId: values.taxId,
-        currency: values.currency,
+  // Handle Image Upload
+  const getBase64 = (img: RcFile, callback: (url: string) => void) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => callback(reader.result as string));
+    reader.readAsDataURL(img);
+  };
+
+  const handleChange: UploadProps["onChange"] = (
+    info: UploadChangeParam<UploadFile>
+  ) => {
+    if (info.file.status === "uploading") return;
+    if (info.file.status === "done" || info.file.originFileObj) {
+      getBase64(info.file.originFileObj as RcFile, (url) => {
+        setImageUrl(url);
       });
-      message.success('Company created successfully!');
-      router.push('/dashboard');
-    } catch (error: any) {
-      message.error(error.message || 'Failed to create company');
-    } finally {
-      setLoading(false);
+    }
+  };
+
+  const handleLocationSearch = (value: string) => {
+    if (!value) {
+      setOptions([]);
+    } else {
+      setOptions(
+        mockLocationPredictions.filter((i) =>
+          i.value.toLowerCase().includes(value.toLowerCase())
+        )
+      );
     }
   };
 
   const next = async () => {
     try {
-      await form.validateFields();
-      setCurrentStep(currentStep + 1);
+      // Validate Step 1 fields before moving
+      await form.validateFields(["companyName", "location", "currency"]);
+      setCurrentStep(1);
     } catch (error) {
       // Validation failed
     }
   };
 
   const prev = () => {
-    setCurrentStep(currentStep - 1);
+    setCurrentStep(0);
   };
 
-  const steps = [
-    {
-      title: 'Company Info',
-      content: (
-        <>
-          <Form.Item
-            name="companyName"
-            label="Company Name"
-            rules={[{ required: true, message: 'Please enter your company name!' }]}
-          >
-            <Input
-              prefix={<Building2 className="w-4 h-4 text-gray-400" />}
-              placeholder="Acme Inc."
-              size="large"
-            />
-          </Form.Item>
+  const onFinish = async (values: any) => {
+    setLoading(true);
+    try {
+      await completeOnboarding({
+        companyName: values.companyName,
+        currency: values.currency,
+        location: values.location,
+        logo: imageUrl || null,
+      });
+      message.success("Company profile set up successfully!");
+      router.push("/dashboard");
+    } catch (error: any) {
+      message.error(error.message || "Failed to setup company");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-          <Form.Item
-            name="email"
-            label="Company Email"
-            rules={[
-              { required: true, message: 'Please enter your company email!' },
-              { type: 'email', message: 'Please enter a valid email!' },
-            ]}
-          >
-            <Input
-              prefix={<Mail className="w-4 h-4 text-gray-400" />}
-              placeholder="contact@acme.com"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="phone"
-            label="Phone Number"
-            rules={[{ required: true, message: 'Please enter your phone number!' }]}
-          >
-            <Input
-              prefix={<Phone className="w-4 h-4 text-gray-400" />}
-              placeholder="+1 (555) 123-4567"
-              size="large"
-            />
-          </Form.Item>
-        </>
-      ),
-    },
-    {
-      title: 'Address',
-      content: (
-        <>
-          <Form.Item
-            name="address"
-            label="Street Address"
-            rules={[{ required: true, message: 'Please enter your address!' }]}
-          >
-            <TextArea
-              placeholder="123 Main Street"
-              rows={2}
-            />
-          </Form.Item>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Form.Item
-              name="city"
-              label="City"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <Input placeholder="New York" size="large" />
-            </Form.Item>
-
-            <Form.Item
-              name="state"
-              label="State/Province"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <Input placeholder="NY" size="large" />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Form.Item
-              name="zipCode"
-              label="ZIP/Postal Code"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <Input placeholder="10001" size="large" />
-            </Form.Item>
-
-            <Form.Item
-              name="country"
-              label="Country"
-              rules={[{ required: true, message: 'Required' }]}
-            >
-              <Select placeholder="Select country" size="large">
-                <Select.Option value="US">United States</Select.Option>
-                <Select.Option value="CA">Canada</Select.Option>
-                <Select.Option value="GB">United Kingdom</Select.Option>
-                <Select.Option value="AU">Australia</Select.Option>
-                <Select.Option value="DE">Germany</Select.Option>
-                <Select.Option value="FR">France</Select.Option>
-              </Select>
-            </Form.Item>
-          </div>
-        </>
-      ),
-    },
-    {
-      title: 'Business Details',
-      content: (
-        <>
-          <Form.Item
-            name="taxId"
-            label="Tax ID (Optional)"
-          >
-            <Input
-              placeholder="XX-XXXXXXX"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="currency"
-            label="Default Currency"
-            rules={[{ required: true, message: 'Please select a currency!' }]}
-            initialValue="EUR"
-          >
-            <Select
-              placeholder="Select currency"
-              size="large"
-              prefix={<DollarSign className="w-4 h-4 text-gray-400" />}
-            >
-              <Select.Option value="USD">USD - US Dollar</Select.Option>
-              <Select.Option value="EUR">EUR - Euro</Select.Option>
-              <Select.Option value="GBP">GBP - British Pound</Select.Option>
-              <Select.Option value="CAD">CAD - Canadian Dollar</Select.Option>
-              <Select.Option value="AUD">AUD - Australian Dollar</Select.Option>
-            </Select>
-          </Form.Item>
-        </>
-      ),
-    },
-  ];
+  const uploadButton = (
+    <div className="flex flex-col items-center justify-center text-gray-500 hover:text-[#6C5DD3] transition-colors">
+      <div className="p-4 bg-gray-50 rounded-full mb-3 group-hover:bg-[#F4F2FF] transition-colors">
+        <UploadCloud className="w-8 h-8" />
+      </div>
+      <div className="text-sm font-medium">Click to Upload</div>
+      <div className="text-xs text-gray-400 mt-1">JPG, PNG up to 2MB</div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 via-white to-gray-50 py-12">
-      <div className="w-full max-w-2xl p-8 bg-white rounded-2xl shadow-xl">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome! Let&apos;s set up your company</h1>
-          <p className="text-gray-600">Complete the steps below to get started</p>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: "#6C5DD3",
+          borderRadius: 12,
+          fontFamily: "inherit",
+        },
+        components: {
+          Button: {
+            controlHeightLG: 50,
+            fontSizeLG: 16,
+            fontWeight: 600,
+          },
+          Input: {
+            controlHeightLG: 50,
+            colorBorder: "#E2E8F0",
+            activeBorderColor: "#6C5DD3",
+          },
+          Select: {
+            controlHeightLG: 50,
+            colorBorder: "#E2E8F0",
+            colorPrimaryHover: "#6C5DD3",
+          },
+          Steps: {
+            colorPrimary: "#6C5DD3",
+          },
+        },
+      }}
+    >
+      <div className="min-h-screen w-full flex bg-white overflow-hidden">
+        {/* Left Side - Visuals */}
+        <div className="hidden lg:flex h-screen lg:w-1/3 relative bg-gray-900">
+          <div
+            className="absolute inset-0 bg-cover bg-center opacity-60 mix-blend-overlay"
+            style={{
+              backgroundImage:
+                'url("https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80")',
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
+
+          <div className="relative z-10 flex flex-col justify-between w-full p-12 text-white">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                <div className="w-3 h-3 bg-white rounded-full" />
+                <div className="w-3 h-3 bg-white/50 rounded-full ml-1" />
+              </div>
+              <span className="text-2xl font-bold tracking-tight">
+                Sequence
+              </span>
+            </div>
+
+            <div className="mb-12">
+              <h2 className="text-4xl font-bold mb-4 leading-tight">
+                {currentStep === 0
+                  ? "Tell us about your business."
+                  : "Add your brand identity."}
+              </h2>
+              <p className="text-white/70 text-lg max-w-md">
+                {currentStep === 0
+                  ? "We need a few basic details to configure your workspace and financial settings."
+                  : "Upload your logo to personalize your invoices and documents automatically."}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <Steps current={currentStep} className="mb-8">
-          {steps.map((item) => (
-            <Step key={item.title} title={item.title} />
-          ))}
-        </Steps>
+        {/* Right Side - Form */}
+        <div className="w-full h-screen overflow-y-auto lg:w-2/3 bg-white">
+          <div className="flex min-h-full items-center justify-center p-6 sm:p-12 lg:p-24">
+            <div className="w-full max-w-[480px]">
+              <div className="mb-8">
+                <Steps
+                  current={currentStep}
+                  size="small"
+                  className="mb-8"
+                  items={[{ title: "Details" }, { title: "Branding" }]}
+                />
 
-        <Form
-          form={form}
-          name="onboarding"
-          onFinish={onFinish}
-          layout="vertical"
-          requiredMark={false}
-        >
-          <div className="min-h-[400px]">
-            {steps[currentStep].content}
-          </div>
+                <Title level={2} style={{ margin: 0 }}>
+                  {currentStep === 0 ? "Company Profile" : "Upload Logo"}
+                </Title>
+                <Text type="secondary" className="text-base">
+                  {currentStep === 0
+                    ? "Enter your business details below."
+                    : "Make your business stand out."}
+                </Text>
+              </div>
 
-          <div className="flex justify-between mt-8">
-            {currentStep > 0 && (
-              <Button size="large" onClick={prev}>
-                Previous
-              </Button>
-            )}
-            {currentStep < steps.length - 1 && (
-              <Button
-                type="primary"
+              <Form
+                form={form}
+                name="onboarding"
+                onFinish={onFinish}
+                layout="vertical"
+                requiredMark={false}
                 size="large"
-                onClick={next}
-                className="ml-auto bg-teal-600 hover:bg-teal-700"
+                className="space-y-5"
               >
-                Next
-              </Button>
-            )}
-            {currentStep === steps.length - 1 && (
-              <Button
-                type="primary"
-                htmlType="submit"
-                size="large"
-                loading={loading}
-                className="ml-auto bg-teal-600 hover:bg-teal-700"
-              >
-                Complete Setup
-              </Button>
-            )}
+                {/* STEP 1: Company Details */}
+                <div className={currentStep === 0 ? "block" : "hidden"}>
+                  <Form.Item
+                    name="companyName"
+                    label={
+                      <span className="font-medium text-gray-700">
+                        Company Name
+                      </span>
+                    }
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter your company name!",
+                      },
+                    ]}
+                  >
+                    <Input
+                      prefix={<Building2 className="w-4 h-4 text-gray-400" />}
+                      placeholder="Acme Inc."
+                    />
+                  </Form.Item>
+
+                  <Form.Item
+                    name="location"
+                    label={
+                      <span className="font-medium text-gray-700">
+                        Location
+                      </span>
+                    }
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please select your location!",
+                      },
+                    ]}
+                    help={
+                      <span className="text-xs text-gray-400">
+                        Powered by Google Places
+                      </span>
+                    }
+                  >
+                    <AutoComplete
+                      options={options}
+                      onSearch={handleLocationSearch}
+                      placeholder="Search City, State or Address"
+                    >
+                      <Input
+                        prefix={<MapPin className="w-4 h-4 text-gray-400" />}
+                      />
+                    </AutoComplete>
+                  </Form.Item>
+
+                  <Form.Item
+                    name="currency"
+                    label={
+                      <span className="font-medium text-gray-700">
+                        Default Currency
+                      </span>
+                    }
+                    rules={[
+                      { required: true, message: "Please select a currency!" },
+                    ]}
+                    initialValue="KES"
+                  >
+                    <Select
+                      placeholder="Select currency"
+                      suffixIcon={
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                      }
+                      options={[
+                        { value: "KES", label: "KES - Kenyan Shilling" },
+                        { value: "USD", label: "USD - US Dollar" },
+                        { value: "EUR", label: "EUR - Euro" },
+                        { value: "GBP", label: "GBP - British Pound" },
+                      ]}
+                    />
+                  </Form.Item>
+                </div>
+
+                {/* STEP 2: Logo Upload */}
+                <div className={currentStep === 1 ? "block" : "hidden"}>
+                  <div className="flex justify-center py-4">
+                    <Form.Item>
+                      <Upload
+                        name="avatar"
+                        listType="picture-card"
+                        className="avatar-uploader w-full"
+                        showUploadList={false}
+                        beforeUpload={() => false}
+                        onChange={handleChange}
+                        style={{
+                          width: 250,
+                          height: 200,
+                          border: "2px dashed #E2E8F0",
+                          background: "#F8FAFC",
+                        }}
+                      >
+                        {imageUrl ? (
+                          <div className="relative group w-full h-full rounded-lg overflow-hidden flex items-center justify-center">
+                            <img
+                              src={imageUrl}
+                              alt="logo"
+                              className="w-full h-full object-contain p-2"
+                            />
+                            <div className="absolute inset-0 bg-black/40 hidden group-hover:flex items-center justify-center text-white text-sm font-medium">
+                              Change Logo
+                            </div>
+                          </div>
+                        ) : (
+                          uploadButton
+                        )}
+                      </Upload>
+                    </Form.Item>
+                  </div>
+                  <div className="text-center text-gray-500 text-sm mb-4">
+                    This is optional. You can always add it later in settings.
+                  </div>
+                </div>
+
+                {/* Navigation Buttons */}
+                <div className="pt-4 flex gap-4">
+                  {currentStep === 1 && (
+                    <Button
+                      size="large"
+                      onClick={prev}
+                      className="flex-1 flex items-center justify-center"
+                      icon={<ArrowLeft className="w-4 h-4 mr-2" />}
+                    >
+                      Back
+                    </Button>
+                  )}
+
+                  {currentStep === 0 ? (
+                    <Button
+                      type="primary"
+                      onClick={next}
+                      size="large"
+                      block
+                      className="flex items-center justify-center shadow-lg shadow-indigo-200"
+                    >
+                      Continue <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      size="large"
+                      loading={loading}
+                      className="flex-1 flex items-center justify-center shadow-lg shadow-indigo-200"
+                    >
+                      Complete Setup <CheckCircle className="w-4 h-4 ml-2" />
+                    </Button>
+                  )}
+                </div>
+              </Form>
+            </div>
           </div>
-        </Form>
+        </div>
       </div>
-    </div>
+    </ConfigProvider>
   );
 };
 
