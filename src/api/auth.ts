@@ -1,10 +1,10 @@
-import { AuthResponse, LoginRequest, SignupRequest } from "../types";
+import { AuthResponse, LoginRequest, SignupRequest } from "@/types";
 import { apiClient } from "./client";
 import {
-  mockGoogleLogin,
-  mockLogin,
-  mockQuickBooksLogin,
-  mockSignup,
+    mockGoogleLogin,
+    mockLogin,
+    mockQuickBooksLogin,
+    mockSignup,
 } from "./mock";
 
 // Use mock APIs for development

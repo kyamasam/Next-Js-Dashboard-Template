@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
+import { useUIStore } from "@/store";
+import { formatCurrency } from "@/utils/format";
 import type { MenuProps } from "antd";
 import {
   Button,
@@ -27,10 +30,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { MainLayout } from "../components";
-import { useAuth } from "../hooks/useAuth";
-import { useUIStore } from "../store";
-import { formatCurrency } from "../utils/format";
 
 const { Title, Text } = Typography;
 
@@ -229,7 +228,7 @@ const CustomersPage = () => {
   ];
 
   return (
-    <MainLayout>
+    <div>
       <Space direction="vertical" size="large" style={{ width: "100%" }}>
         {/* Header */}
         <Row align="middle" justify="space-between">
@@ -390,7 +389,7 @@ const CustomersPage = () => {
           </Form.Item>
         </Form>
       </Modal>
-    </MainLayout>
+    </div>
   );
 };
 

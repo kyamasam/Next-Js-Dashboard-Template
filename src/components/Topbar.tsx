@@ -1,10 +1,10 @@
 "use client";
 
+import { useAuthStore, useUIStore } from "@/store";
 import type { MenuProps } from "antd";
 import { Avatar, Badge, Dropdown, Input } from "antd";
 import { Bell, Calendar, Menu, Search } from "lucide-react";
 import React from "react";
-import { useAuthStore, useUIStore } from "../store";
 
 export const Topbar: React.FC = () => {
   const { user, logout } = useAuthStore();

@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
+import { useUIStore } from '@/store';
 import { Breadcrumb } from 'antd';
-import Link from 'next/link';
-import { useUIStore } from '../store';
 import { Home } from 'lucide-react';
+import Link from 'next/link';
+import React from 'react';
 
 export const Breadcrumbs: React.FC = () => {
   const { breadcrumbs } = useUIStore();
@@ -16,9 +16,8 @@ export const Breadcrumbs: React.FC = () => {
   return (
     <Breadcrumb className="mb-6">
       <Breadcrumb.Item>
-        <Link href="/dashboard" className="flex items-center space-x-1">
-          <Home className="w-4 h-4" />
-          <span>Home</span>
+        <Link href="/dashboard" className="flex items-end">
+          <Home className="w-4 h-4 mt-1" />
         </Link>
       </Breadcrumb.Item>
       {breadcrumbs.map((item, index) => (

@@ -1,6 +1,6 @@
+import { Company, OnboardingData } from '@/types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Company, OnboardingData } from '../types';
 
 interface CompanyState {
   company: Company | null;

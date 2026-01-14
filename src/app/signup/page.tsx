@@ -1,5 +1,8 @@
 "use client";
+import Image from 'next/image';
 
+import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore, useDashboardConfigStore } from "@/store";
 import { GoogleOutlined } from "@ant-design/icons";
 import {
   Button,
@@ -14,16 +17,29 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useAuth } from "../hooks/useAuth";
-import { useAuthStore } from "../store";
 
 const SignupPage = () => {
   const [loading, setLoading] = useState(false);
   const { signup, googleLogin, quickbooksLogin } = useAuthStore();
+  const { dashboardName, dashboardTagline, dashboardLogo } = useDashboardConfigStore();
   const router = useRouter();
 
   // Redirect if already authenticated
-  useAuth(false);
+  const { isChecking } = useAuth(false);
+
+  // Show loading state while checking authentication
+  if (isChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="text-center">
+          <div className="mb-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6C5DD3] mx-auto"></div>
+          </div>
+          <p className="text-gray-500">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const onFinish = async (values: any) => {
     if (values.password !== values.confirmPassword) {
@@ -102,22 +118,28 @@ const SignupPage = () => {
         <div className="hidden lg:flex h-screen lg:w-1/2 relative bg-gray-900">
           {/* Background Image */}
           <div
-            className="absolute inset-0 bg-cover bg-center opacity-60 mix-blend-overlay"
+            className="absolute inset-0 bg-cover bg-center opacity-80"
             style={{
               backgroundImage:
-                'url("https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80")',
+                'url("/images/testimonial-image-1.png")',
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-black/30" />
 
           <div className="relative z-10 flex flex-col justify-between w-full p-12 text-white">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
-                <div className="w-3 h-3 bg-white rounded-full" />
-                <div className="w-3 h-3 bg-white/50 rounded-full ml-1" />
-              </div>
+            {/* Logo Area */}
+            <div className="flex items-center gap-3">
+              {dashboardLogo && (
+                <Image
+                  src={`${dashboardLogo}`}
+                  alt={`${dashboardName} logo`}
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 object-contain"
+                />
+              )}
               <span className="text-2xl font-bold tracking-tight">
-                Sequence
+                {dashboardName}
               </span>
             </div>
 
@@ -140,28 +162,45 @@ const SignupPage = () => {
         {/* FIX: Changed overflow-scroll to overflow-y-auto and removed flex items-center from parent */}
         <div className="w-full h-screen overflow-y-auto lg:w-1/2 bg-white">
           {/* FIX: Added a wrapper with min-h-full to handle centering safely */}
-          <div className="flex min-h-full items-center justify-center p-6 sm:p-12 lg:p-24">
-            <div className="w-full flex flex-col max-w-[480px]">
+          <div className="flex min-h-full items-center justify-center p-4 sm:p-8 lg:p-24">
+            <div className="w-full flex flex-col max-w-[480px] py-8 sm:py-0">
+              {/* Mobile Logo - Only visible on small screens */}
+              <div className="flex lg:hidden items-center gap-3 pb-4 mb-4">
+                {dashboardLogo && (
+                  <Image
+                    src={`${dashboardLogo}`}
+                    alt={`${dashboardName} logo`}
+                    width={32}
+                    height={32}
+                    className="w-8 h-8 object-contain"
+                  />
+                )}
+                <span className="text-xl font-bold tracking-tight text-gray-900">
+                  {dashboardName}
+                </span>
+              </div>
+
               {/* Header */}
-              <div className="text-left space-y-2 mb-6">
-                <h1 className="text-3xl font-bold text-gray-900">
+              <div className="text-left space-y-1 sm:space-y-2 mb-6">
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
                   Create Account
                 </h1>
-                <p className="text-gray-500">
-                  Join Sequence and streamline your finances.
+                <p className="text-sm sm:text-base text-gray-500">
+                  Join {dashboardName} and streamline your finances.
                 </p>
               </div>
 
-              <div className="flex flex-row gap-2">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-2">
                 <Button
                   block
                   size="large"
                   icon={<GoogleOutlined className="text-lg" />}
                   onClick={handleGoogleLogin}
                   loading={loading}
-                  className="flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700 font-medium"
+                  className="flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700 font-medium text-sm sm:text-base"
                 >
-                  Sign up with Google
+                  <span className="hidden sm:inline">Sign up with Google</span>
+                  <span className="sm:hidden">Google</span>
                 </Button>
 
                 <Button
@@ -169,12 +208,13 @@ const SignupPage = () => {
                   size="large"
                   onClick={handleQuickBooksLogin}
                   loading={loading}
-                  className="flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700 font-medium"
+                  className="flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700 font-medium text-sm sm:text-base"
                 >
-                  Sign up with QuickBooks
+                  <span className="hidden sm:inline">Sign up with QuickBooks</span>
+                  <span className="sm:hidden">QuickBooks</span>
                 </Button>
               </div>
-              <Divider className="text-gray-400 text-xs font-medium">
+              <Divider className="text-gray-400 text-xs font-medium my-4 sm:my-0">
                 OR
               </Divider>
 
@@ -192,26 +232,26 @@ const SignupPage = () => {
                     <Form.Item
                       name="firstName"
                       label={
-                        <span className="font-medium text-gray-700">
+                        <span className="font-medium text-gray-700 text-sm sm:text-base">
                           First Name
                         </span>
                       }
                       rules={[{ required: true, message: "Required" }]}
                     >
-                      <Input placeholder="John" />
+                      <Input placeholder="John" className="text-sm sm:text-base" />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item
                       name="lastName"
                       label={
-                        <span className="font-medium text-gray-700">
+                        <span className="font-medium text-gray-700 text-sm sm:text-base">
                           Last Name
                         </span>
                       }
                       rules={[{ required: true, message: "Required" }]}
                     >
-                      <Input placeholder="Doe" />
+                      <Input placeholder="Doe" className="text-sm sm:text-base" />
                     </Form.Item>
                   </Col>
                 </Row>
@@ -219,20 +259,20 @@ const SignupPage = () => {
                 <Form.Item
                   name="email"
                   label={
-                    <span className="font-medium text-gray-700">Email</span>
+                    <span className="font-medium text-gray-700 text-sm sm:text-base">Email</span>
                   }
                   rules={[
                     { required: true, message: "Please input your email!" },
                     { type: "email", message: "Invalid email format!" },
                   ]}
                 >
-                  <Input placeholder="alex.jordan@gmail.com" />
+                  <Input placeholder="alex.jordan@gmail.com" className="text-sm sm:text-base" />
                 </Form.Item>
 
                 <Form.Item
                   name="password"
                   label={
-                    <span className="font-medium text-gray-700">Password</span>
+                    <span className="font-medium text-gray-700 text-sm sm:text-base">Password</span>
                   }
                   rules={[
                     { required: true, message: "Please input your password!" },
@@ -242,13 +282,13 @@ const SignupPage = () => {
                     },
                   ]}
                 >
-                  <Input.Password placeholder="Create a password" />
+                  <Input.Password placeholder="Create a password" className="text-sm sm:text-base" />
                 </Form.Item>
 
                 <Form.Item
                   name="confirmPassword"
                   label={
-                    <span className="font-medium text-gray-700">
+                    <span className="font-medium text-gray-700 text-sm sm:text-base">
                       Confirm Password
                     </span>
                   }
@@ -270,7 +310,7 @@ const SignupPage = () => {
                     }),
                   ]}
                 >
-                  <Input.Password placeholder="Confirm your password" />
+                  <Input.Password placeholder="Confirm your password" className="text-sm sm:text-base" />
                 </Form.Item>
 
                 <Form.Item className="mb-4 pt-2">
@@ -279,18 +319,18 @@ const SignupPage = () => {
                     htmlType="submit"
                     loading={loading}
                     block
-                    className="shadow-lg shadow-indigo-200"
+                    className="shadow-lg shadow-indigo-200 text-sm sm:text-base"
                   >
                     Create Account
                   </Button>
                 </Form.Item>
               </Form>
 
-              <div className="text-center mt-8">
-                <span className="text-gray-500">Already have an account? </span>
+              <div className="text-center mt-6 sm:mt-8">
+                <span className="text-gray-500 text-sm sm:text-base">Already have an account? </span>
                 <Link
                   href="/login"
-                  className="text-[#6C5DD3] font-bold hover:underline"
+                  className="text-[#6C5DD3] text-sm sm:text-base font-bold hover:underline"
                 >
                   Log in
                 </Link>

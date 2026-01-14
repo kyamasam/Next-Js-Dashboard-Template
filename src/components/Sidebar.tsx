@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuthStore, useDashboardConfigStore, useUIStore } from "@/store";
 import { Button, ConfigProvider, Drawer, Layout, Menu, theme } from "antd";
 import {
   BarChart3,
@@ -14,10 +15,10 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useAuthStore, useUIStore } from "../store";
 
 const { Sider } = Layout;
 
@@ -103,6 +104,7 @@ export const Sidebar: React.FC = () => {
   const router = useRouter();
   const { logout } = useAuthStore();
   const { sidebarCollapsed, toggleSidebar } = useUIStore();
+  const { dashboardName, dashboardLogo } = useDashboardConfigStore();
   const { token } = theme.useToken();
 
   const [isMobile, setIsMobile] = useState(false);
@@ -140,19 +142,32 @@ export const Sidebar: React.FC = () => {
   };
 
   const SidebarContent = (
-    <div className="flex flex-col h-full">
+    <div className={`flex flex-col h-full transition-all duration-300 `}>
+
       {/* Logo Section */}
       <div className="flex items-center justify-between px-6 h-20 transition-all">
         {(!sidebarCollapsed || isMobile) && (
           <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
-              style={{ backgroundColor: COLORS.primary }}
-            >
-              <span className="text-white font-bold text-lg">S</span>
-            </div>
+            {dashboardLogo ? (
+              <Image
+                src={dashboardLogo}
+                alt={`${dashboardName} logo`}
+                width={36}
+                height={36}
+                className="w-9 h-9 object-contain flex-shrink-0"
+              />
+            ) : (
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+                style={{ backgroundColor: COLORS.primary }}
+              >
+                <span className="text-white font-bold text-lg">
+                  {dashboardName.charAt(0).toUpperCase()}
+                </span>
+              </div>
+            )}
             <span className="font-bold text-xl text-gray-800 tracking-tight">
-              Sequence
+              {dashboardName}
             </span>
           </div>
         )}
@@ -254,12 +269,10 @@ export const Sidebar: React.FC = () => {
           collapsed={sidebarCollapsed}
           width={260}
           collapsedWidth={88}
-          className="h-screen fixed left-0 top-0 z-50"
+          className="h-screen  left-0 top-0 z-50"
           style={{
             backgroundColor: COLORS.sidebarBg, // <-- THE SUBTLE BLUE BG
             borderRight: "1px solid rgba(0,0,0,0.03)", // Very subtle border
-            position: "fixed",
-            height: "100vh",
             left: 0,
             top: 0,
             zIndex: 50,

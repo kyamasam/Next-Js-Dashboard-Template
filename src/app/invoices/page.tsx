@@ -1,11 +1,13 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
+import { useUIStore } from "@/store";
+import { formatCurrency, formatDate } from "@/utils/format";
 import type { MenuProps, TableProps } from "antd";
 import {
   Button,
   Card,
   Col,
-  ConfigProvider,
   Dropdown,
   Input,
   Row,
@@ -14,7 +16,7 @@ import {
   Table,
   Tag,
   theme,
-  Typography,
+  Typography
 } from "antd";
 import {
   AlertCircle,
@@ -32,10 +34,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { MainLayout } from "../components";
-import { useAuth } from "../hooks/useAuth";
-import { useUIStore } from "../store";
-import { formatCurrency, formatDate } from "../utils/format";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -195,7 +193,7 @@ const InvoicesPage = () => {
       render: (text) => (
         <span
           className="font-bold text-[#6C5DD3] hover:underline cursor-pointer"
-          onClick={() => {}}
+          onClick={() => { }}
         >
           {text}
         </span>
@@ -279,221 +277,187 @@ const InvoicesPage = () => {
   };
 
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: COLORS.primary,
-          borderRadius: 12,
-          fontFamily: "inherit",
-        },
-        components: {
-          Button: {
-            controlHeightLG: 48,
-            fontWeight: 600,
-          },
-          Input: {
-            controlHeightLG: 48,
-            colorBorder: "#E2E8F0",
-            activeBorderColor: COLORS.primary,
-          },
-          Select: {
-            controlHeightLG: 48,
-          },
-          Table: {
-            headerBg: "#FAFAFA",
-            headerColor: "#64748B",
-            headerSplitColor: "transparent",
-            fontWeightStrong: 500,
-          },
-          Card: {
-            borderless: true, // Use shadow instead of border for cleaner look
-            boxShadowTertiary: "0 4px 20px rgba(0,0,0,0.03)",
-          },
-        },
-      }}
+
+    <Space
+      direction="vertical"
+      size="large"
+      className="w-full max-w-[1600px] mx-auto"
     >
-      <MainLayout>
-        <Space
-          direction="vertical"
-          size="large"
-          className="w-full max-w-[1600px] mx-auto"
-        >
-          {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
-            <div>
-              <Title level={2} style={{ margin: 0, color: "#111827" }}>
-                Invoices
-              </Title>
-              <Text type="secondary">
-                Manage your billing and view payment statuses.
-              </Text>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                size="large"
-                className="bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-gray-800"
-              >
-                Export
-              </Button>
-              <Button
-                type="primary"
-                icon={<Plus size={18} />}
-                size="large"
-                className="shadow-lg shadow-indigo-200"
-                onClick={() => router.push("/invoices/new")}
-              >
-                Create Invoice
-              </Button>
-            </div>
-          </div>
+      {/* Header */}
+      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+        <div>
+          <Title level={2} style={{ margin: 0, color: "#111827" }}>
+            Invoices
+          </Title>
+          <Text type="secondary">
+            Manage your billing and view payment statuses.
+          </Text>
+        </div>
+        <div className="flex gap-3">
+          <Button
+            size="large"
+            className="bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-gray-800"
+          >
+            Export
+          </Button>
+          <Button
+            type="primary"
+            icon={<Plus size={18} />}
+            size="large"
+            className="shadow-lg shadow-indigo-200"
+            onClick={() => router.push("/invoices/new")}
+          >
+            Create Invoice
+          </Button>
+        </div>
+      </div>
 
-          {/* Statistics Cards */}
-          <Row gutter={[20, 20]}>
-            <Col xs={24} sm={12} md={6}>
-              <Card className="hover:shadow-md transition-all duration-300">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-[#F4F2FF] text-[#6C5DD3]">
-                    <FileText size={24} />
-                  </div>
-                  <div>
-                    <Text
-                      type="secondary"
-                      className="text-xs font-semibold uppercase tracking-wider"
-                    >
-                      Total Invoices
-                    </Text>
-                    <div className="text-2xl font-bold text-gray-800">
-                      {stats.total}
-                    </div>
-                  </div>
+      {/* Statistics Cards */}
+      <Row gutter={[20, 20]}>
+        <Col xs={24} sm={12} md={6}>
+          <Card className="hover:shadow-md transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-[#F4F2FF] text-[#6C5DD3]">
+                <FileText size={24} />
+              </div>
+              <div>
+                <Text
+                  type="secondary"
+                  className="text-xs font-semibold uppercase tracking-wider"
+                >
+                  Total Invoices
+                </Text>
+                <div className="text-2xl font-bold text-gray-800">
+                  {stats.total}
                 </div>
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} md={6}>
-              <Card className="hover:shadow-md transition-all duration-300">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-green-50 text-green-600">
-                    <CheckCircle size={24} />
-                  </div>
-                  <div>
-                    <Text
-                      type="secondary"
-                      className="text-xs font-semibold uppercase tracking-wider"
-                    >
-                      Paid Amount
-                    </Text>
-                    <div className="text-2xl font-bold text-gray-800">
-                      {formatCurrency(stats.paid, "EUR")}
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} md={6}>
-              <Card className="hover:shadow-md transition-all duration-300">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
-                    <Clock size={24} />
-                  </div>
-                  <div>
-                    <Text
-                      type="secondary"
-                      className="text-xs font-semibold uppercase tracking-wider"
-                    >
-                      Pending
-                    </Text>
-                    <div className="text-2xl font-bold text-gray-800">
-                      {formatCurrency(stats.pending, "EUR")}
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </Col>
-            <Col xs={24} sm={12} md={6}>
-              <Card className="hover:shadow-md transition-all duration-300">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-red-50 text-red-500">
-                    <AlertCircle size={24} />
-                  </div>
-                  <div>
-                    <Text
-                      type="secondary"
-                      className="text-xs font-semibold uppercase tracking-wider"
-                    >
-                      Overdue
-                    </Text>
-                    <div className="text-2xl font-bold text-gray-800">
-                      {formatCurrency(stats.overdue, "EUR")}
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </Col>
-          </Row>
-
-          {/* Content Area */}
-          <Card bodyStyle={{ padding: "24px" }} className="shadow-sm">
-            {/* Filters */}
-            <div className="flex flex-col md:flex-row gap-4 mb-6">
-              <Input
-                size="large"
-                placeholder="Search by invoice number or customer..."
-                prefix={<Search size={18} className="text-gray-400 mr-2" />}
-                className="md:w-80"
-                allowClear
-              />
-              <Select
-                size="large"
-                placeholder="Filter by Status"
-                className="md:w-48"
-                allowClear
-              >
-                <Option value="draft">Draft</Option>
-                <Option value="sent">Sent</Option>
-                <Option value="paid">Paid</Option>
-                <Option value="overdue">Overdue</Option>
-              </Select>
-              <Select
-                size="large"
-                placeholder="Time Period"
-                className="md:w-48"
-                defaultValue="all"
-              >
-                <Option value="all">All Time</Option>
-                <Option value="month">This Month</Option>
-                <Option value="year">This Year</Option>
-              </Select>
-              <Button
-                size="large"
-                icon={<Filter size={18} />}
-                className="ml-auto text-gray-500"
-              >
-                Filters
-              </Button>
+              </div>
             </div>
-
-            {/* Table */}
-            <Table
-              columns={columns}
-              dataSource={invoices}
-              loading={loading}
-              scroll={{ x: 800 }}
-              rowClassName="hover:bg-gray-50 transition-colors"
-              pagination={{
-                total: invoices.length,
-                pageSize: 10,
-                showSizeChanger: true,
-                showTotal: (total) => (
-                  <span className="text-gray-500">
-                    Showing {total} invoices
-                  </span>
-                ),
-              }}
-            />
           </Card>
-        </Space>
-      </MainLayout>
-    </ConfigProvider>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card className="hover:shadow-md transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-green-50 text-green-600">
+                <CheckCircle size={24} />
+              </div>
+              <div>
+                <Text
+                  type="secondary"
+                  className="text-xs font-semibold uppercase tracking-wider"
+                >
+                  Paid Amount
+                </Text>
+                <div className="text-2xl font-bold text-gray-800">
+                  {formatCurrency(stats.paid, "EUR")}
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card className="hover:shadow-md transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
+                <Clock size={24} />
+              </div>
+              <div>
+                <Text
+                  type="secondary"
+                  className="text-xs font-semibold uppercase tracking-wider"
+                >
+                  Pending
+                </Text>
+                <div className="text-2xl font-bold text-gray-800">
+                  {formatCurrency(stats.pending, "EUR")}
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card className="hover:shadow-md transition-all duration-300">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-red-50 text-red-500">
+                <AlertCircle size={24} />
+              </div>
+              <div>
+                <Text
+                  type="secondary"
+                  className="text-xs font-semibold uppercase tracking-wider"
+                >
+                  Overdue
+                </Text>
+                <div className="text-2xl font-bold text-gray-800">
+                  {formatCurrency(stats.overdue, "EUR")}
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Content Area */}
+      <Card bodyStyle={{ padding: "24px" }} className="shadow-sm">
+        {/* Filters */}
+        <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <Input
+            size="large"
+            placeholder="Search by invoice number or customer..."
+            prefix={<Search size={18} className="text-gray-400 mr-2" />}
+            className="md:w-80"
+            allowClear
+          />
+          <Select
+            size="large"
+            placeholder="Filter by Status"
+            className="md:w-48"
+            allowClear
+          >
+            <Option value="draft">Draft</Option>
+            <Option value="sent">Sent</Option>
+            <Option value="paid">Paid</Option>
+            <Option value="overdue">Overdue</Option>
+          </Select>
+          <Select
+            size="large"
+            placeholder="Time Period"
+            className="md:w-48"
+            defaultValue="all"
+          >
+            <Option value="all">All Time</Option>
+            <Option value="month">This Month</Option>
+            <Option value="year">This Year</Option>
+          </Select>
+          <Button
+            size="large"
+            icon={<Filter size={18} />}
+            className="ml-auto text-gray-500"
+          >
+            Filters
+          </Button>
+        </div>
+
+        {/* Table */}
+        <Table
+          columns={columns}
+          dataSource={invoices}
+          loading={loading}
+          scroll={{ x: 800 }}
+          rowClassName="hover:bg-gray-50 transition-colors"
+          pagination={{
+            total: invoices.length,
+            pageSize: 10,
+            showSizeChanger: true,
+            showTotal: (total) => (
+              <span className="text-gray-500">
+                Showing {total} invoices
+              </span>
+            ),
+          }}
+        />
+      </Card>
+    </Space>
+
   );
 };
 

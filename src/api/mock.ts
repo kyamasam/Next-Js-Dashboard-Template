@@ -1,4 +1,4 @@
-import { AuthResponse, LoginRequest, SignupRequest, User } from '../types';
+import { AuthResponse, LoginRequest, SignupRequest, User } from '@/types';
 
 // Mock user database
 const mockUsers: User[] = [];

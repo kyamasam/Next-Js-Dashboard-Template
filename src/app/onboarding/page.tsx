@@ -1,5 +1,8 @@
 "use client";
+import Image from "next/image";
 
+import { useAuth } from "@/hooks/useAuth";
+import { useCompanyStore, useDashboardConfigStore } from "@/store";
 import {
   AutoComplete,
   Button,
@@ -25,8 +28,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAuth } from "../hooks/useAuth";
-import { useCompanyStore } from "../store";
 
 const { Option } = Select;
 const { Title, Text } = Typography;
@@ -50,15 +51,30 @@ const OnboardingPage = () => {
 
   const [form] = Form.useForm();
   const { completeOnboarding, isOnboarded } = useCompanyStore();
+  const { dashboardName, dashboardLogo } = useDashboardConfigStore();
   const router = useRouter();
 
-  useAuth(true);
+  const { isChecking } = useAuth(true);
 
   useEffect(() => {
     if (isOnboarded) {
       router.push("/dashboard");
     }
   }, [isOnboarded, router]);
+
+  // Show loading state while checking authentication
+  if (isChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="text-center">
+          <div className="mb-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6C5DD3] mx-auto"></div>
+          </div>
+          <p className="text-gray-500">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Handle Image Upload
   const getBase64 = (img: RcFile, callback: (url: string) => void) => {
@@ -166,22 +182,28 @@ const OnboardingPage = () => {
         {/* Left Side - Visuals */}
         <div className="hidden lg:flex h-screen lg:w-1/3 relative bg-gray-900">
           <div
-            className="absolute inset-0 bg-cover bg-center opacity-60 mix-blend-overlay"
+            className="absolute inset-0 bg-cover bg-center opacity-80"
             style={{
               backgroundImage:
-                'url("https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80")',
+                'url("/images/testimonial-image-1.png")',
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-black/30" />
 
           <div className="relative z-10 flex flex-col justify-between w-full p-12 text-white">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
-                <div className="w-3 h-3 bg-white rounded-full" />
-                <div className="w-3 h-3 bg-white/50 rounded-full ml-1" />
-              </div>
+            {/* Logo Area */}
+            <div className="flex items-center gap-3">
+              {dashboardLogo && (
+                <Image
+                  src={`${dashboardLogo}`}
+                  alt={`${dashboardName} logo`}
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 object-contain"
+                />
+              )}
               <span className="text-2xl font-bold tracking-tight">
-                Sequence
+                {dashboardName}
               </span>
             </div>
 

@@ -1,7 +1,7 @@
+import { authApi } from '@/api';
+import { LoginRequest, SignupRequest, User } from '@/types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { User, LoginRequest, SignupRequest } from '../types';
-import { authApi } from '../api';
 
 interface AuthState {
   user: User | null;

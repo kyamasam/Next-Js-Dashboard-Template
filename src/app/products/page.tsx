@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Card, Table, Button, Tag, Input, Modal, Form, InputNumber, Select, Space, Dropdown, message } from 'antd';
-import { Plus, Search, Package, MoreVertical, Edit, Trash2 } from 'lucide-react';
-import { MainLayout } from '../components';
-import { useUIStore } from '../store';
-import { useAuth } from '../hooks/useAuth';
-import { formatCurrency } from '../utils/format';
+import { useAuth } from '@/hooks/useAuth';
+import { useUIStore } from '@/store';
+import { formatCurrency } from '@/utils/format';
 import type { MenuProps } from 'antd';
+import { Button, Card, Dropdown, Form, Input, InputNumber, message, Modal, Select, Space, Table, Tag } from 'antd';
+import { Edit, MoreVertical, Plus, Search, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 const ProductsPage = () => {
   const { setBreadcrumbs } = useUIStore();
@@ -205,7 +204,7 @@ const ProductsPage = () => {
   ];
 
   return (
-    <MainLayout>
+    <div>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -435,7 +434,7 @@ const ProductsPage = () => {
           </Form.Item>
         </Form>
       </Modal>
-    </MainLayout>
+    </div>
   );
 };
 

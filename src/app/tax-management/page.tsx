@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Card, Table, Button, Tag, Modal, Form, Input, InputNumber, Space, Dropdown, Switch, message } from 'antd';
-import { Plus, MoreVertical, Edit, Trash2, Receipt } from 'lucide-react';
-import { MainLayout } from '../components';
-import { useUIStore } from '../store';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
+import { useUIStore } from '@/store';
 import type { MenuProps } from 'antd';
+import { Button, Card, Dropdown, Form, Input, InputNumber, Modal, Space, Switch, Table, Tag, message } from 'antd';
+import { Edit, MoreVertical, Plus, Receipt, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 const TaxManagementPage = () => {
   const { setBreadcrumbs } = useUIStore();
@@ -155,7 +154,7 @@ const TaxManagementPage = () => {
   ];
 
   return (
-    <MainLayout>
+    <div>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -317,7 +316,7 @@ const TaxManagementPage = () => {
           </Form.Item>
         </Form>
       </Modal>
-    </MainLayout>
+    </div>
   );
 };
 
